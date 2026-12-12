@@ -46,7 +46,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 DEFAULT_AUTHOR = "daniel@magmainc.ca"  # rebrand: pass --author or edit this line
-DEFAULT_ACCENT = "#c96442"  # the one color that signals "clickable"
+DEFAULT_ACCENT = "#8f3a1c"  # the one color that signals "clickable"; dark rust, 7.5:1 on white so it prints solid
 
 # Who the page is FOR decides what belongs on it, and there are exactly two
 # audiences in practice. Printing your own research, your own address adds
@@ -66,7 +66,7 @@ DEFAULT_STAMP_PRESET = "research"  # the common case is printing your own work
 STAMP_MARGIN_X = 43
 HEADER_BASELINE_FROM_TOP = 28
 FOOTER_BASELINE = 20
-STAMP_GRAY = 0.42
+STAMP_GRAY = 0.25
 
 MARGIN_PT = 43.2  # 0.6 inch
 FRONT_MATTER = re.compile(r"\A---\s*\n.*?\n---\s*\n", re.DOTALL)
@@ -77,7 +77,7 @@ TOKEN_RE = re.compile(r"\AMDPDFBLOCK\d+TOKEN\Z")
 
 MONO_SIZE = 8.0
 MONO_WRAP_COLS = 100
-TABLE_FONT_SIZE = 9.0
+TABLE_FONT_SIZE = 9.5
 
 # Bare-URL autolink, applied to already-escaped text runs (so & is &amp; here).
 BARE_URL = re.compile(r'https?://[^\s<>"]+')
@@ -222,7 +222,7 @@ class FlowableBuilder(HTMLParser):
             self._runs.append("<i>")
         elif tag == "code":
             self._in_code_span = True
-            self._runs.append(f'<font face="Courier" size="{MONO_SIZE + 0.5}">')
+            self._runs.append(f'<font face="Courier-Bold" size="{MONO_SIZE + 0.5}">')
         elif tag == "a":
             self._href = a.get("href", "")
             self._runs.append(f'<a href="{escape(self._href, {chr(34): "&quot;"})}" color="{self.accent}">')
@@ -327,7 +327,7 @@ class FlowableBuilder(HTMLParser):
         from reportlab.platypus import HRFlowable
 
         self.story.append(self._spacer(1, 4))
-        self.story.append(HRFlowable(width="100%", color=colors.HexColor("#cccccc"), thickness=0.6))
+        self.story.append(HRFlowable(width="100%", color=colors.HexColor("#888888"), thickness=0.6))
         self.story.append(self._spacer(1, 8))
 
     def _image(self, path: Path):
@@ -390,7 +390,7 @@ class FlowableBuilder(HTMLParser):
         ]
         table = Table(data, colWidths=col_widths, repeatRows=1 if has_header else 0)
         style = [
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#c8c8c8")),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#888888")),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), 6),
             ("RIGHTPADDING", (0, 0), (-1, -1), 6),
@@ -398,7 +398,7 @@ class FlowableBuilder(HTMLParser):
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ]
         if has_header:
-            style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f2f2f2")))
+            style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e4e4e4")))
         table.setStyle(TableStyle(style))
         self.story.append(self._spacer(1, 4))
         self.story.append(table)
@@ -410,12 +410,12 @@ def make_styles(accent: str):
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 
     base = getSampleStyleSheet()
-    body = ParagraphStyle("md_body", parent=base["BodyText"], fontSize=10.5, leading=15, spaceAfter=7)
+    body = ParagraphStyle("md_body", parent=base["BodyText"], fontSize=11, leading=15.5, spaceAfter=7, textColor=colors.black)
     return {
         "body": body,
         "bullet": ParagraphStyle("md_bullet", parent=body, leftIndent=14, spaceAfter=5),
         "quote": ParagraphStyle(
-            "md_quote", parent=body, leftIndent=18, textColor=colors.HexColor("#555555"), fontName="Helvetica-Oblique"
+            "md_quote", parent=body, leftIndent=18, textColor=colors.HexColor("#333333"), fontName="Helvetica-Oblique"
         ),
         "h1": ParagraphStyle(
             "md_h1", parent=base["Title"], fontSize=18, leading=22, spaceBefore=6, spaceAfter=12, keepWithNext=1
@@ -435,11 +435,11 @@ def make_styles(accent: str):
         ),
         "mono": ParagraphStyle(
             "md_mono",
-            fontName="Courier",
+            fontName="Courier-Bold",  # plain Courier is a hairline face that prints faint
             fontSize=MONO_SIZE,
             leading=MONO_SIZE + 2,
             backColor=colors.HexColor("#f6f6f6"),
-            borderColor=colors.HexColor("#e0e0e0"),
+            borderColor=colors.HexColor("#aaaaaa"),
             borderWidth=0.5,
             borderPadding=6,
             spaceBefore=6,
