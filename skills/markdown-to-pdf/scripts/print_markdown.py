@@ -19,7 +19,7 @@ Usage:
     uv run print_markdown.py briefing.md
     uv run print_markdown.py architecture.md \\
         --author "jane.doe@example.com" --docversion v1.0.3
-    uv run print_markdown.py notes.md --accent "#0b5394"   # conservative blue links
+    uv run print_markdown.py notes.md --accent "#0b4a85"   # conservative blue links
 
 Output defaults to <source stem>.pdf next to the source file. mermaid-cli is
 required only when the document actually contains mermaid fences
@@ -46,7 +46,14 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 DEFAULT_AUTHOR = "daniel@magmainc.ca"  # rebrand: pass --author or edit this line
-DEFAULT_ACCENT = "#8f3a1c"  # the one color that signals "clickable"; dark rust, 7.5:1 on white so it prints solid
+DEFAULT_ACCENT = "#7a3018"  # the one color that signals "clickable"; dark rust, see AAA_MIN_CONTRAST
+
+# Every text color is held to WCAG 1.4.6 "Contrast (Enhanced)", level AAA: 7:1 for
+# body-size text. The darkest surface text can sit on is the table header shading,
+# so the accent is checked against that, not against white. Measured 2026-12-11 on
+# the rendered sample: lowest pair is the accent on the header shading at 7.3:1.
+AAA_MIN_CONTRAST = 7.0
+DARKEST_TEXT_BACKGROUND = "#e4e4e4"  # table header row
 
 # Who the page is FOR decides what belongs on it, and there are exactly two
 # audiences in practice. Printing your own research, your own address adds
@@ -398,11 +405,24 @@ class FlowableBuilder(HTMLParser):
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ]
         if has_header:
-            style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e4e4e4")))
+            style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(DARKEST_TEXT_BACKGROUND)))
         table.setStyle(TableStyle(style))
         self.story.append(self._spacer(1, 4))
         self.story.append(table)
         self.story.append(self._spacer(1, 8))
+
+
+def contrast_ratio(fg: str, bg: str) -> float:
+    """WCAG 2 contrast ratio of two #rrggbb colors, 1.0 to 21.0."""
+
+    def luminance(hex_color: str) -> float:
+        h = hex_color.lstrip("#")
+        channels = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+        r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    hi, lo = sorted((luminance(fg), luminance(bg)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
 
 
 def make_styles(accent: str):
@@ -611,6 +631,13 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or args.source.with_suffix(".pdf")
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    ratio = contrast_ratio(args.accent, DARKEST_TEXT_BACKGROUND)
+    if ratio < AAA_MIN_CONTRAST:
+        print(
+            f"warning: --accent {args.accent} is {ratio:.1f}:1 on the table header shading, "
+            f"below the {AAA_MIN_CONTRAST:.0f}:1 print-contrast floor (WCAG AAA); links will print faint",
+            file=sys.stderr,
+        )
     source_stamp = source_label(args.source) if args.source_label is None else args.source_label
     render(args.source, out, args.author, args.docversion, args.date, args.accent, source_stamp, args.stamp_preset)
     print(f"OK: {out}")

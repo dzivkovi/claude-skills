@@ -2,7 +2,7 @@
 name: markdown-to-pdf
 description: "Convert Markdown into a plain, internal-grade PDF with clickable links (including timestamped video deep-links), real tables, locally rendered Mermaid diagrams, and light header/footer stamps chosen by audience preset (Page N of M, version and date, plus either the source filename for your own research prints or your contact line for a deliverable). Use when the user wants to print or share a Markdown doc as a PDF that should read as a working document, not a branded deliverable: briefings, architecture notes, internal memos, work notes, docs with Mermaid diagrams or comparison tables. Triggers: 'markdown to pdf', 'print this markdown', 'make a PDF of this doc/briefing/note', 'PDF with mermaid diagrams', 'render the tables properly in PDF', 'internal PDF, not the branded one', 'plain PDF for the team'. NOT for polished client-facing documents (use branded-docx or brief-creator) and not for e-reader output (use markdown-to-epub, the reading/Kindle sibling)."
 metadata:
-  version: 0.3.0
+  version: 0.3.1
 ---
 
 # markdown-to-pdf
@@ -24,7 +24,7 @@ mermaid-cli is required ONLY when the document contains mermaid fences: `npm ins
 ```bash
 uv run "<SKILL_DIR>/scripts/print_markdown.py" doc.md
 uv run "<SKILL_DIR>/scripts/print_markdown.py" architecture.md --author "jane.doe@example.com" --docversion v1.0.3
-uv run "<SKILL_DIR>/scripts/print_markdown.py" notes.md --accent "#0b5394"
+uv run "<SKILL_DIR>/scripts/print_markdown.py" notes.md --accent "#0b4a85"
 ```
 
 | Flag | Default | Meaning |
@@ -33,11 +33,31 @@ uv run "<SKILL_DIR>/scripts/print_markdown.py" notes.md --accent "#0b5394"
 | `--author` | `daniel@magmainc.ca` | Footer contact line; pass `''` to suppress |
 | `--docversion` | empty | Version label in the top-right header |
 | `--date` | today | Date shown top-right; pass the document's own date for briefings |
-| `--accent` | `#8f3a1c` | Link and h2 color; `#0b5394` gives a conservative internal-blue look |
+| `--accent` | `#7a3018` | Link and h2 color; `#0b4a85` gives a conservative internal-blue look. Below 7:1 on the table header shading, the script warns (see Print contrast) |
 | `--source-label` | last 2 path components of the source | Provenance text, so a printed page names the markdown it came from; pass `''` to suppress |
 | `--stamp-preset` | `research` | Which values get stamped: `research` (footer = source filename), `client` (footer = author contact), `minimal` (page numbers only) |
 
 REBRAND: the defaults worth changing are `DEFAULT_AUTHOR`, `DEFAULT_ACCENT` and `DEFAULT_STAMP_PRESET` at the top of the script, or just pass the flags. `STAMP_PRESETS` beside them maps each preset to its slots if you want a different mix.
+
+## Print contrast: WCAG AAA for text
+
+Every piece of text meets WCAG 1.4.6 "Contrast (Enhanced)", level AAA: at least 7:1 for body-size text and 4.5:1 for large text. This is for readers with weaker eyesight (glasses, age-related focus loss) and for black-and-white office printers, which wash out light colors. Measured on the rendered `assets/sample.md` (diagrams removed) with PyMuPDF, each text span against the surface it sits on:
+
+| Text | On | Ratio | Needed |
+|---|---|---|---|
+| Body, bold, tables, title (black) | white | 21.0 | 7.0 |
+| Code (black, Courier Bold) | code shading `#f6f6f6` | 19.4 | 7.0 |
+| Table header (black) | header shading `#e4e4e4` | 16.5 | 7.0 |
+| Blockquote `#333333` | white | 12.6 | 7.0 |
+| Page stamps (25% grey) | white | 10.4 | 7.0 |
+| Links and h2, accent `#7a3018` | white | 9.3 | 7.0 |
+| Accent, worst case (link in a header cell) | header shading `#e4e4e4` | 7.3 | 7.0 |
+
+Table grid lines (`#888888`) are 3.5:1, which meets the 3:1 rule for non-text marks (WCAG 1.4.11; it has no AAA level). Before v0.3.0 links and headings were 3.9:1 and the stamps 5.3:1: below even the AA level.
+
+What this does not claim: the PDF is not tagged, so it is not PDF/UA and not a full accessibility conformance (screen readers get no structure, reading order or alt text). Mermaid diagram colors come from mermaid-cli and are not audited. A custom `--accent` keeps the guarantee only above 7:1 on `#e4e4e4`; the script prints a warning when it is lower.
+
+`tests/test_contrast.py` holds this floor: it fails if any default text color drops below 7:1 on any surface it can sit on. Run it after any color change: `uv run --with pytest --with reportlab --with markdown --with pillow pytest skills/markdown-to-pdf/tests -q`.
 
 ## Verify (do this for link-heavy documents)
 
