@@ -5,7 +5,7 @@ Answers go to stdout; model, thinking level, manifest and token usage go to stde
 
   File mode (Gemini sees one brief Claude wrote):
     python gemini_review.py --file brief.md [--ask "focused question"]
-        [--model carbon] [--thinking high] [--out answer.md]
+        [--model neon] [--thinking high] [--out answer.md]
 
   Repo mode (the brief plus repository files, each one checked by git first):
     python gemini_review.py --file brief.md --repo src/a.py docs/ [--max-bytes 500000]
@@ -19,7 +19,7 @@ Answers go to stdout; model, thinking level, manifest and token usage go to stde
     --resolve-only --model X    print the resolved model id
 
 --model takes an exact id (starts with gemini- or models/) or a short alias word
-(carbon, argon, flash, pro) that resolves to the newest matching model available today.
+(neon, carbon, argon, flash, pro) that resolves to the newest matching model available today.
 
 Repo mode sends a file only when git says it is shareable: tracked, or untracked and
 not ignored; not matched by `git check-ignore --no-index`; not a secret file name,
@@ -51,7 +51,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_MODEL = "carbon"
+DEFAULT_MODEL = "neon"  # cheaper than carbon and good enough at thinking high (2026-12-11); --model carbon still works
 DEFAULT_THINKING = "high"
 DEFAULT_MAX_BYTES = 500_000
 EXCLUDED_TOKENS = {

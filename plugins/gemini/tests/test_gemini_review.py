@@ -122,7 +122,7 @@ def test_a7_rejected_model_lists_available(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(
         gr, "call", lambda *a, **k: (404, {"error": {"message": "models/gemini-x is not found"}})
     )
-    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon"])
+    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon", "gemini-4-neon"])
     monkeypatch.setattr(gr, "output_token_limit", lambda *a, **k: None)
     with pytest.raises(SystemExit) as e:
         gr.main(["--file", str(f), "--model", "gemini-x"])
@@ -172,7 +172,7 @@ def test_b3_extract_answer_skips_thoughts():
 
 def _send_env(monkeypatch, limit=32768):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
-    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon"])
+    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon", "gemini-4-neon"])
     monkeypatch.setattr(gr, "output_token_limit", lambda *a, **k: limit)
     monkeypatch.setattr(gr.time, "sleep", lambda *a, **k: None)
 
@@ -228,10 +228,10 @@ def test_b5_two_empty_answers_fail(monkeypatch, brief, capsys):
 
 def test_c1_setup_reports_model_and_git(monkeypatch, capsys):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
-    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon"])
+    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon", "gemini-4-neon"])
     gr.main(["--setup"])
     out, err = capsys.readouterr()
-    assert "carbon -> gemini-4-carbon, thinking high" in out
+    assert "neon -> gemini-4-neon, thinking high" in out
     assert "git:" in out
     assert "cli:" not in out and "cli:" not in err
     assert "test-key-123" not in out and "test-key-123" not in err
@@ -398,7 +398,7 @@ def test_d15_save_request_holds_brief_and_file(monkeypatch, git_repo, brief, tmp
     git_repo.commit()
     monkeypatch.chdir(git_repo.path)
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
-    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon"])
+    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon", "gemini-4-neon"])
     monkeypatch.setattr(gr, "output_token_limit", lambda *a, **k: None)
     monkeypatch.setattr(gr, "call", lambda *a, **k: GOOD)
     req = tmp_path / "req.json"
@@ -801,7 +801,7 @@ def test_d35_tracked_file_replaced_by_fifo_does_not_hang(monkeypatch, git_repo, 
 
 def test_g5_save_request_shows_the_retried_body(monkeypatch, tmp_path, brief):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
-    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon"])
+    monkeypatch.setattr(gr, "list_models", lambda *a, **k: ["gemini-4-carbon", "gemini-4-neon"])
     monkeypatch.setattr(gr, "output_token_limit", lambda *a, **k: None)
     monkeypatch.setattr(gr.time, "sleep", lambda *a: None)
     replies = iter([

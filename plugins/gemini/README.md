@@ -24,7 +24,7 @@ You need Python 3.10 or later, a Gemini API key from Google AI Studio in `GEMINI
 - Windows: `setx GEMINI_API_KEY "<your key>"`, then restart Claude Code (`setx` only reaches new shells).
 - macOS and Linux: add `export GEMINI_API_KEY=<your key>` to your shell profile, then open a new shell.
 
-The key is read from the environment on every run. It is never stored, written to a file or printed. Run `/gemini:setup` to check everything; it prints the resolved model, for example `carbon -> gemini-4-carbon, thinking high`.
+The key is read from the environment on every run. It is never stored, written to a file or printed. Run `/gemini:setup` to check everything; it prints the resolved model, for example `neon -> gemini-4-neon, thinking high`.
 
 ## What Gemini sees
 
@@ -60,7 +60,7 @@ Git does the ignore logic, so `.gitignore` files at every level, `.git/info/excl
 
 "Ask both" or "all experts" runs Codex and Gemini in parallel. A bare "second opinion" is left to the Codex plugin so the two do not compete for it.
 
-**`--model`** takes `carbon` (default), `argon`, `flash`, `pro`, or an exact id. Aliases resolve to the newest matching model available that day (on 2026-11-11: `gemini-4-carbon`, `gemini-4-argon`, `gemini-flash-latest`, `gemini-pro-latest`). Ids are checked to be plain tokens before they go into the request URL.
+**`--model`** takes `neon` (default), `carbon`, `argon`, `flash`, `pro`, or an exact id. The default moved from `carbon` to `neon` on 2026-12-11: `neon` costs less per token and is good enough at thinking `high` for review work; pass `--model carbon` when you want the larger model. Aliases resolve to the newest matching model available that day (on 2026-11-11: `gemini-4-carbon`, `gemini-4-argon`, `gemini-flash-latest`, `gemini-pro-latest`). Ids are checked to be plain tokens before they go into the request URL.
 
 **`--thinking`** is `high` by default and always sent explicitly, because the API's unset default differs by model. Measured 2026-11-11 on one small input: `gemini-4-carbon` produced no thinking tokens with the level unset (same as `low`) and 862 with `high`; `gemini-flash-latest` thought about as much unset as with `high` (554 vs 545) and not at all with `low`. Thinking shares the output budget with the answer: on a 116 KB request `gemini-4-carbon` (32,768 output tokens) once spent all of it thinking and returned nothing. The script now asks for the model's full output limit and, if the answer is still empty for that reason, retries once with thinking `low` and says so.
 
