@@ -67,6 +67,8 @@ Plugins live under [plugins/](./plugins/) and install from this repo's marketpla
 
 **[gemini](./plugins/gemini/)** adds Google's Gemini as a third expert beside Claude and Codex, with the same command shape as the OpenAI Codex plugin: `/gemini:review` for a review of the current diff, `/gemini:rescue` for one read-only question, and `/gemini:setup` for a readiness check. "Ask Gemini" and "ask Codex" then route the same way, and "ask both" runs them in parallel. It is three skills and one standard-library Python script calling the Gemini REST API. Claude decides what Gemini sees: a brief it writes, plus, with `--repo`, repository files it names, each of which git has to list as shareable before it is attached (tracked or untracked-not-ignored, not matched by `git check-ignore`, not a secret file name or a link); one refused file and nothing is sent. That design came out of three review rounds that kept finding leaks in the Gemini CLI's own `.gitignore` filtering, so Gemini no longer explores the repository by itself. The [plugin README](./plugins/gemini/) has the rules, the canary results and how this compares with the Codex plugin. Needs Python 3.10+, git and a `GEMINI_API_KEY`.
 
+**Ask Your Binder skills** live in their own repository, [ask-your-binder-skills](https://github.com/dzivkovi/ask-your-binder-skills): a systems-thinking skill for working through a hard problem with proven methods (it works with no account), and skills that get cited answers from a book or from your own documents.
+
 ### claude.ai capability skills
 
 Upload the `.zip` under Settings, then Claude produces the styled output on its own.
